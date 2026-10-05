@@ -1,0 +1,15 @@
+__pycache__/
+.pytest_cache/
+node_modules/
+logs/
+catboost_info/
+old_versions/
+data/raw/
+data/dataset_diabetes*
+data/external/
+deck_assets$*
+results/render*/
+*.zip
+.env
+data/desk.db
+data/secret.key
