@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readmission Evaluator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23137a8b'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+<script>try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 7v18M7 16h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
+    <div><b>Readmit</b><span>Risk evaluator</span></div>
+  </div>
+  <nav id="nav" aria-label="Sections">
+    <div class="grp">For clinical teams</div>
+    <button data-tab="clinic" class="active"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Today's worklist</button>
+    <button data-tab="risk"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.5-9 9-9 9z"/></svg>Check one patient</button>
+    <div class="grp">Can I trust it?</div>
+    <button data-tab="v2"><svg viewBox="0 0 24 24"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/></svg>How accurate is it?</button>
+    <button data-tab="fairness"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/></svg>Is it fair?</button>
+    <button data-tab="local"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Check on your data</button>
+    <details class="more" id="more"><summary>Research details</summary>
+    <button data-tab="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Project overview</button>
+    <button data-tab="repro"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6M20 9a8 8 0 00-14-3L4 10M4 15a8 8 0 0014 3l2-4"/></svg>Reproduction</button>
+    <button data-tab="compare"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Comparison</button>
+    <button data-tab="extension"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Imbalance</button>
+    <button data-tab="live"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live evaluator</button>
+    </details>
+  </nav>
+  <div class="side-foot">UCI Diabetes 130-US Hospitals<br>1999–2008 · 99,343 encounters</div>
+</aside>
+
+<div class="content">
+<header class="top">
+  <h1 id="page-title">Today's discharge worklist</h1>
+  <div class="top-r">
+    <span class="chip warn-chip" title="This is a research demonstration">Research demo · not a clinical tool</span>
+    <button class="icon-btn" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24"><path d="M21 12.800A9 9 0 1111.200 3a7 7 0 009.800 9.800z"/></svg></button>
+  </div>
+</header>
+
+<div class="safety" id="safety" role="note"><b>Research demonstration.</b> Not a clinical tool. <span id="safety-model">Loading model details…</span></div>
+<main>
+  <!-- OVERVIEW -->
+  <section id="overview" class="tab">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">Phase I research project</span>
+        <h2>Who gets flagged depends on the threshold you choose, not the algorithm.</h2>
+        <p>We reproduced a published readmission model for diabetic inpatients, compared four algorithms fairly, and showed how imbalance handling and the decision threshold change recall and subgroup errors.</p>
+        <div class="row-gap">
+          <button class="btn light" data-go="live">Open the live evaluator</button>
+          <button class="btn ghost-light" data-go="clinic">See the clinical worklist</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div><b>0.67</b><span>ROC-AUC, all four models</span></div>
+        <div><b>2% → 58%</b><span>recall after class weighting</span></div>
+        <div><b>0</b><span>patients shared by train and test</span></div>
+      </div>
+    </div>
+    <div class="stats" id="ov-stats"></div>
+    <h3 class="sect">How the project flows</h3>
+    <div class="flow">
+      <div><i>1</i><b>Reproduce</b><span>Rebuild the published baseline</span></div>
+      <div><i>2</i><b>Split by patient</b><span>No patient in two sets</span></div>
+      <div><i>3</i><b>Compare</b><span>LR · RF · XGBoost · MLP</span></div>
+      <div><i>4</i><b>Rebalance</b><span>Weights, SMOTE, threshold</span></div>
+      <div><i>5</i><b>Audit fairness</b><span>Errors by age, gender, race</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>What you can do here</h2>
+        <ul class="ticks">
+          <li><b>Results tabs</b> replay the experiment outputs.</li>
+          <li><b>Live evaluator</b> trains any model and strategy on demand and moves the threshold.</li>
+          <li><b>Risk calculator</b> scores one patient with the reasons behind the score.</li>
+          <li><b>Today's worklist</b> ranks a batch of discharges with alerts, plain-language reasons and suggested follow-up.</li>
+          <li><b>How accurate is it?</b> shows what richer features and a model ensemble bought, and a cost explorer.</li>
+        </ul>
+      </div>
+      <div class="card"><h2>Scope and honesty</h2>
+        <p>The MIMIC-IV text-fusion and CMS-style label experiments from the proposal were <b>not run</b>: they need credentialed data and discharge notes, which UCI does not contain. They move to Phase II.</p>
+        <p class="muted">The model is weak (ROC-AUC about 0.67). Treat every score as a rough signal.</p>
+      </div>
+    </div>
+    <div class="card"><h2>API (v1)</h2>
+      <p class="muted">The same scoring service is available to other software. Set <code>READMIT_API_KEY</code> to require an <code>X-API-Key</code> header.</p>
+      <pre>GET  /api/v1/health
+GET  /api/v1/model
+GET  /api/v1/level_stats
+POST /api/v1/score      {"record": {...}}  or  {"records": [...]}
+POST /api/v1/worklist   {"csv": "..."}</pre>
+    </div>
+  </section>
+
+  <!-- REPRODUCTION -->
+  <section id="repro" class="tab">
+    <p class="lede">We rebuilt the published structured-data baseline (Emi-Johnson &amp; Nkrumah 2025) and compared our scores with theirs, under their split and under a patient-level split.</p>
+    <div class="card"><h2>Published vs. reproduced ROC-AUC</h2>
+      <div class="tablewrap"><table id="repro-table"></table></div>
+      <div class="chartbox h300"><canvas id="repro-chart"></canvas></div>
+    </div>
+    <div class="note" id="repro-note"></div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section id="compare" class="tab">
+    <p class="lede">Four models, one dataset, one patient-level split, one set of metrics. No model is clearly better.</p>
+    <div class="card"><h2>Models under identical conditions <span class="muted">threshold 0.5</span></h2>
+      <div class="tablewrap"><table id="cmp-table"></table></div>
+      <h3>ROC-AUC with 95% bootstrap interval</h3>
+      <div id="ci-bars"></div>
+      <p class="muted">Intervals overlap heavily: the four models cannot be ranked on discrimination.</p>
+    </div>
+    <div class="card"><h2>What drives the XGBoost predictions</h2>
+      <div class="chartbox h360"><canvas id="shap-chart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- EXTENSION -->
+  <section id="extension" class="tab">
+    <p class="lede">Our extension experiment: how do class weighting, SMOTE and a tuned threshold change which patients the model catches?</p>
+    <div class="card">
+      <div class="row"><h2>Imbalance strategies</h2>
+        <label>Metric <select id="ext-metric">
+          <option value="recall">Recall</option><option value="precision">Precision</option><option value="f1">F1</option>
+          <option value="roc_auc">ROC-AUC</option><option value="pr_auc">PR-AUC</option><option value="flagged">Share flagged</option><option value="brier">Brier</option>
+        </select></label></div>
+      <div class="chartbox h340"><canvas id="ext-chart"></canvas></div>
+      <div class="tablewrap"><table id="ext-table"></table></div>
+    </div>
+    <div class="grid3">
+      <div class="verdict ok"><span>✓</span><div><b>H1 supported</b><p>Class weighting and threshold tuning raise recall; ROC-AUC is unchanged.</p></div></div>
+      <div class="verdict ok"><span>✓</span><div><b>H2 supported</b><p>SMOTE does not help RF or XGBoost; only logistic regression responds.</p></div></div>
+      <div class="verdict mid"><span>~</span><div><b>H3 partly supported</b><p>Subgroup gaps appear once patients are flagged, mainly by age.</p></div></div>
+    </div>
+  </section>
+
+  <!-- FAIRNESS -->
+  <section id="fairness" class="tab">
+    <p class="lede">Once a model flags patients, does it make different mistakes for different groups?</p>
+    <p class="note">This page describes the <b>Phase I models</b> (rebuilt published baselines), not model v3 used on the worklist.</p>
+    <div class="card">
+      <div class="row"><h2>Subgroup error rates</h2>
+        <div class="controls">
+          <label>Model <select id="fa-model"><option value="LR">Logistic regression</option><option value="RF">Random forest</option><option value="XGB" selected>XGBoost</option></select></label>
+          <label>Attribute <select id="fa-attr"><option value="age" selected>Age</option><option value="gender">Gender</option><option value="race">Race</option></select></label>
+        </div></div>
+      <div class="grid3">
+        <div><h3>False-negative rate</h3><div class="chartbox h260"><canvas id="fa-fnr"></canvas></div></div>
+        <div><h3>False-positive rate</h3><div class="chartbox h260"><canvas id="fa-fpr"></canvas></div></div>
+        <div><h3>Share flagged</h3><div class="chartbox h260"><canvas id="fa-flag"></canvas></div></div>
+      </div>
+      <div class="tablewrap"><table id="fa-gap"></table></div>
+      <p class="muted">The "none" and SMOTE rows look fair only because almost nobody is flagged. Race group "Other/Unknown" has only 84 readmissions in the test set, so its rates are noisy.</p>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section id="live" class="tab">
+    <p class="lede">Pick a model and strategy, slide the threshold, and watch recall, precision and subgroup errors change.</p>
+    <p class="note">This page uses the <b>Phase I models</b>, not model v3 used on the worklist.</p>
+    <div class="card">
+      <div class="row">
+        <div class="controls">
+          <label>Model <select id="lv-model"><option value="LR">Logistic regression</option><option value="RF">Random forest</option><option value="XGB" selected>XGBoost</option><option value="MLP">MLP</option></select></label>
+          <label>Strategy <select id="lv-strat"><option value="none">None</option><option value="class_weight" selected>Class weight</option><option value="SMOTE">SMOTE</option></select></label>
+          <label class="slider">Threshold <b id="lv-thr-val">0.50</b>
+            <input type="range" id="lv-thr" min="0.02" max="0.9" step="0.01" value="0.5"></label>
+          <button class="btn ghost" id="lv-best">Use validation-tuned</button>
+          <button class="btn" id="lv-run">Train &amp; evaluate</button>
+        </div>
+        <span id="lv-status" class="status"></span>
+      </div>
+      <div class="kpis" id="lv-kpis"></div>
+      <div class="grid4">
+        <div><h3>ROC</h3><div class="chartbox h260"><canvas id="lv-roc"></canvas></div></div>
+        <div><h3>Precision–recall</h3><div class="chartbox h260"><canvas id="lv-pr"></canvas></div></div>
+        <div><h3>Calibration</h3><div class="chartbox h260"><canvas id="lv-cal"></canvas></div></div>
+        <div><h3>Confusion matrix</h3><div id="lv-cm" class="cm"></div></div>
+      </div>
+      <h3>Subgroup error rates at this threshold</h3>
+      <div class="tablewrap"><table id="lv-sub"></table></div>
+    </div>
+  </section>
+
+  <!-- RISK -->
+  <section id="risk" class="tab">
+    <p class="lede">Describe an encounter, or load a held-out test patient, and see the estimated risk with the reasons behind it.</p>
+    <div class="grid2 wide-left">
+      <div class="card"><h2>Encounter details</h2>
+        <div class="seg" id="rk-mode">
+          <button class="active" data-mode="custom">Custom patient</button>
+          <button data-mode="test">Test-set patient</button>
+        </div>
+        <div id="rk-custom">
+          <div class="form" id="rk-form"></div>
+          <div class="row"><button class="btn ghost" id="rk-reset">Reset</button><button class="btn" id="rk-go">Estimate risk</button></div>
+        </div>
+        <div id="rk-test" hidden>
+          <div class="row"><input type="number" id="rk-idx" min="0" value="0" aria-label="Test patient number"><button class="btn ghost" id="rk-rand">Random patient</button><button class="btn" id="rk-load">Load</button></div>
+          <div id="rk-tinfo" class="muted"></div>
+        </div>
+        <p class="muted small">Scored by model v3 (XGBoost + LightGBM + CatBoost). Explanations come from the XGBoost trees.</p>
+      </div>
+      <div class="card sticky"><h2>Estimated risk</h2>
+        <div id="rk-out" class="muted">Fill in the encounter and press <b>Estimate risk</b>.</div>
+      </div>
+    </div>
+    <p class="muted small">Status: <b>Follow up</b> means the score is at or above a fixed cut-off (about 15%), <b>Watch</b> at or above about 10%, <b>Routine</b> below. The model reaches ROC-AUC of about 0.67, so individual scores are weak signals.</p>
+  </section>
+
+  <!-- MODEL V2 -->
+  <section id="v2" class="tab">
+    <p class="lede">What patient-history features, a three-model ensemble and a cost-based threshold bought, and what they did not.</p>
+    <div class="card" id="v2-honest"></div>
+    <div class="card"><h2>What changed in model v3</h2>
+      <ol class="steps">
+        <li><b>Patient-history features:</b> number of earlier admissions, earlier 30-day returns, whether the last stay was a bounce-back, and total earlier days. Only information from <i>earlier</i> encounters is used.</li>
+        <li><b>Three-model ensemble:</b> tuned XGBoost, LightGBM and CatBoost, averaged (<span id="v2-w"></span>).</li>
+        <li><b>Calibration check:</b> none vs. Platt on held-out validation patients; chosen: <b id="v2-cal"></b>.</li>
+        <li><b>Cost-based threshold</b> using an adjustable cost ratio (below).</li>
+      </ol>
+      <div class="tablewrap"><table id="v2-table"></table></div>
+      <div class="note" id="v2-note"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Calibration</h2><p class="muted">Predicted vs. observed readmission rate by decile of risk. On the diagonal = trustworthy probabilities.</p>
+        <div class="chartbox h300"><canvas id="v2-cal-chart"></canvas></div></div>
+      <div class="card"><h2>Cost explorer</h2>
+        <label class="slider">A missed readmission costs <b id="v2-ratio-val">5</b> × an unnecessary follow-up
+          <input type="range" id="v2-ratio" min="1" max="30" step="1" value="5"></label>
+        <div class="chartbox h260"><canvas id="v2-cost-chart"></canvas></div>
+        <div id="v2-opt" class="callout"></div></div>
+    </div>
+    <div class="card"><h2>Why this is still a modest model</h2>
+      <p>On structured 1999–2008 records the ceiling is around 0.68 ROC-AUC. Each real improvement here added only a few thousandths, and better ranking did not lower the expected cost per patient. A genuinely stronger model needs information this data lacks: discharge notes, social factors, follow-up arrangements, dates. That is the MIMIC-IV Phase II plan.</p></div>
+  </section>
+
+  <!-- CHECK ON YOUR DATA -->
+  <section id="local" class="tab">
+    <p class="lede">This model learned from 1999–2008 hospital data. Before relying on it, test it on your own recent discharges.</p>
+    <div class="card"><h2>1. Upload discharges that already have an outcome</h2>
+      <p class="muted">Same columns as the worklist CSV, plus a column named <b>readmitted</b> (<code>&lt;30</code> if the patient came back within 30 days, otherwise <code>NO</code>). Nothing is stored. <a href="#" id="lc-template">Download a template</a></p>
+      <input type="file" id="lc-file" accept=".csv" aria-label="Upload CSV with outcomes"> <button class="btn ghost" id="lc-demo">Try with demo data</button>
+    </div>
+    <div id="lc-out"></div>
+    <div class="card"><h2>Earlier test: does it age well?</h2><div id="lc-time" class="muted">Loading…</div></div>
+  </section>
+
+  <!-- CLINICAL WORKLIST -->
+  <section id="clinic" class="tab active">
+    <div class="objective">
+      <div>
+        <span class="eyebrow">Objective</span>
+        <h2>Find the patients most likely to return to hospital within 30 days, before they go home.</h2>
+        <p>Discharges are ranked by estimated risk, with the reasons in plain words, so limited follow-up time goes to the patients who need it most.</p>
+      </div>
+    </div>
+    <div class="demo" id="cl-demo"><b>Demo list:</b> 300 past discharges, not real patients. <label class="link-file">Upload your own CSV<input type="file" id="cl-file" accept=".csv"></label> · <a href="#" id="cl-template">Download a CSV template</a></div>
+    <div id="cl-alerts" aria-live="polite"></div>
+    <div class="lvl-cards" id="cl-summary"></div>
+    <div class="capacity"><label>Follow-ups your team can do today <input type="number" id="cl-cap" min="1" max="300" value="20"></label><span id="cl-cap-note"></span></div>
+    <div class="toolbar">
+      <div class="chips" id="cl-filters" role="group" aria-label="Filter patients"></div>
+      <div class="tools">
+        <input type="search" id="cl-search" placeholder="Search encounter ID" aria-label="Search encounter ID">
+        <label class="inline-check" hidden><input type="checkbox" id="cl-hide"></label>
+        <button class="btn ghost" id="cl-dl">Download list</button>
+      </div>
+    </div>
+    <div id="cl-count" class="muted small"></div>
+    <div id="cl-list"></div>
+    <details class="card help"><summary>How to read these scores</summary>
+      <p><b>Risk</b> is the model's estimate of the chance that a patient is readmitted within 30 days. Each patient gets one status from a fixed cut-off: <b>Follow up</b> (score at or above about 15%, the point where the cost of a missed return outweighs an extra call), <b>Watch</b> (about 10% to 15%), <b>Routine</b> (below). The cut-off is the same for every list.</p>
+      <p><b>On held-out patients</b> the levels meant: <span id="cl-meaning"></span></p>
+      <p><b>Limits.</b> The model was built on 1999–2008 US hospital data and is moderately accurate (it ranks patients correctly about two times in three). It does not see discharge notes, home situation or follow-up arrangements. It is a research demonstration, not a clinical tool.</p>
+    </details>
+  </section>
+
+  <aside id="drawer" class="drawer" hidden aria-label="Patient details">
+    <div class="drawer-bg" data-close></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true">
+      <button class="icon-btn close" data-close aria-label="Close">✕</button>
+      <div id="dr-body"></div>
+    </div>
+  </aside>
+</main>
+</div>
+</div>
+<script src="/static/vendor/chart.umd.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
