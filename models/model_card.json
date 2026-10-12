@@ -1,0 +1,109 @@
+{
+ "model": "XGBoost, 300 trees, depth 4, lr 0.05, no rebalancing",
+ "data": "UCI Diabetes 130-US Hospitals 1999-2008",
+ "target": "readmitted in under 30 days",
+ "split": {
+  "train": 69470,
+  "val": 15022,
+  "test": 14851,
+  "patient_overlap": 0
+ },
+ "n_features": 207,
+ "threshold": 0.13499999999999998,
+ "threshold_rule": "maximises F1 on validation set",
+ "risk_levels": {
+  "medium_from_score": 0.09707294404506683,
+  "high_from_score": 0.1518450677394867,
+  "rule": "test-set percentiles: top 20% High, next 30% Medium"
+ },
+ "test_metrics": {
+  "roc_auc": 0.6698557960485088,
+  "pr_auc": 0.24073901436244957,
+  "brier": 0.0933205708861351,
+  "recall": 0.47454545454545455,
+  "precision": 0.19802731411229135,
+  "f1": 0.27944325481798715,
+  "flagged": 0.26624469732677936
+ },
+ "subgroups": [
+  {
+   "attribute": "race",
+   "group": "AfricanAmerican",
+   "n": 2764,
+   "readmitted": 288,
+   "FNR": 0.4965,
+   "FPR": 0.2597,
+   "flag_rate": 0.2851
+  },
+  {
+   "attribute": "race",
+   "group": "Caucasian",
+   "n": 11177,
+   "readmitted": 1278,
+   "FNR": 0.5274,
+   "FPR": 0.2415,
+   "flag_rate": 0.268
+  },
+  {
+   "attribute": "race",
+   "group": "Other/Unknown",
+   "n": 910,
+   "readmitted": 84,
+   "FNR": 0.5952,
+   "FPR": 0.1659,
+   "flag_rate": 0.1879
+  },
+  {
+   "attribute": "gender",
+   "group": "Female",
+   "n": 7990,
+   "readmitted": 876,
+   "FNR": 0.5,
+   "FPR": 0.2502,
+   "flag_rate": 0.2776
+  },
+  {
+   "attribute": "gender",
+   "group": "Male",
+   "n": 6861,
+   "readmitted": 774,
+   "FNR": 0.5543,
+   "FPR": 0.2285,
+   "flag_rate": 0.253
+  },
+  {
+   "attribute": "age",
+   "group": "50-69",
+   "n": 5776,
+   "readmitted": 596,
+   "FNR": 0.552,
+   "FPR": 0.1998,
+   "flag_rate": 0.2254
+  },
+  {
+   "attribute": "age",
+   "group": "70+",
+   "n": 6679,
+   "readmitted": 780,
+   "FNR": 0.5103,
+   "FPR": 0.2926,
+   "flag_rate": 0.3156
+  },
+  {
+   "attribute": "age",
+   "group": "<50",
+   "n": 2396,
+   "readmitted": 274,
+   "FNR": 0.5109,
+   "FPR": 0.1932,
+   "flag_rate": 0.227
+  }
+ ],
+ "limitations": [
+  "1999-2008 data",
+  "no clinical notes",
+  "ROC-AUC about 0.67: weak individual-level signal",
+  "fixed hyperparameters, one split/seed",
+  "research demonstration, not a clinical tool"
+ ]
+}
