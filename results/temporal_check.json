@@ -1,0 +1,26 @@
+{
+ "note": "time-ordered by each patient's first encounter_id; random split = the project's patient-level split",
+ "threshold_top_share": 0.22,
+ "threshold": 0.1520618498325348,
+ "time_ordered": {
+  "n": 14902,
+  "base_rate": 0.08837739900684471,
+  "roc_auc": 0.6495152012595965,
+  "pr_auc": 0.16968631730467462,
+  "mean_predicted": 0.10671938210725784,
+  "flagged": 0.14836934639645685,
+  "recall": 0.29309035687167806,
+  "precision": 0.17458163726820444
+ },
+ "random_split": {
+  "n": 14851,
+  "base_rate": 0.11110362938522658,
+  "roc_auc": 0.6758709739620277,
+  "pr_auc": 0.240018225046271,
+  "mean_predicted": 0.11475513875484467,
+  "flagged": 0.21237627095818462,
+  "recall": 0.42,
+  "precision": 0.21972098922003805
+ },
+ "train_period_base_rate": 0.12072188668392292
+}

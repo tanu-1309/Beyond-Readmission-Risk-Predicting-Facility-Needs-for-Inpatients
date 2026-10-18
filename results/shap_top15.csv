@@ -1,0 +1,16 @@
+,mean_abs_shap
+number_inpatient,0.303262
+discharge_disposition_id_1,0.1661805
+number_diagnoses,0.055499278
+diag_1_Circulatory,0.05386891
+age_num,0.050162196
+payer_code_Unknown,0.04572043
+num_medications,0.044391915
+discharge_disposition_id_22,0.041807797
+diabetesMed_No,0.0416439
+number_emergency,0.041534446
+time_in_hospital,0.035810035
+discharge_disposition_id_3,0.031915173
+num_lab_procedures,0.030511232
+insulin_No,0.02330154
+metformin_No,0.021402298

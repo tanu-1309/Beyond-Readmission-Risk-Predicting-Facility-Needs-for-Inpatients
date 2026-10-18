@@ -1,0 +1,19 @@
+{
+ "cohort": {
+  "raw_encounters": 101766,
+  "after_exclusions": 99343,
+  "patients": 69990,
+  "n_features": 207,
+  "prevalence": 0.11388824577474005,
+  "n_positive": 11314
+ },
+ "split": {
+  "train": 69470,
+  "val": 15022,
+  "test": 14851,
+  "test_pos": 1650,
+  "test_prev": 0.11110362938522658,
+  "patient_overlap_train_test": 0
+ },
+ "seconds": 136.0767571926117
+}
