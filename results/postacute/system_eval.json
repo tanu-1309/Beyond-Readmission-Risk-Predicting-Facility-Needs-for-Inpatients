@@ -1,0 +1,206 @@
+{
+ "n_test": 14049,
+ "threshold": 0.2607142925262451,
+ "errors": {
+  "found (true positive)": {
+   "n": 2132,
+   "mean_age": 79.64821763602251,
+   "share_under_70": 0.12570356472795496,
+   "share_no_earlier_stay": 0.6097560975609756,
+   "share_medicare": 0.6055347091932458
+  },
+  "missed (false negative)": {
+   "n": 979,
+   "mean_age": 62.68130745658836,
+   "share_under_70": 0.6874361593462717,
+   "share_no_earlier_stay": 0.7497446373850868,
+   "share_medicare": 0.26557711950970375
+  },
+  "false alarm (false positive)": {
+   "n": 2911,
+   "mean_age": 78.7272414977671,
+   "share_under_70": 0.13912744761250428,
+   "share_no_earlier_stay": 0.6111301958090003,
+   "share_medicare": 0.5723119203023016
+  },
+  "correctly left (true negative)": {
+   "n": 8027,
+   "mean_age": 58.06341098791579,
+   "share_under_70": 0.7893359910302729,
+   "share_no_earlier_stay": 0.7642955026784602,
+   "share_medicare": 0.18724305469041982
+  }
+ },
+ "cases": [
+  {
+   "kind": "found (true positive)",
+   "risk": 0.4126984179019928,
+   "needed_facility": true,
+   "flagged": true,
+   "age": "90-100",
+   "reasons": [
+    {
+     "text": "Age 90\u2013100",
+     "effect": 1.0928741693496704
+    },
+    {
+     "text": "Earlier stays averaged 9 days",
+     "effect": 0.4229688048362732
+    },
+    {
+     "text": "Admitted via: Physician referral",
+     "effect": -0.22521816194057465
+    },
+    {
+     "text": "Insurance: Medicare",
+     "effect": 0.215125173330307
+    }
+   ]
+  },
+  {
+   "kind": "missed (false negative)",
+   "risk": 0.1808510571718216,
+   "needed_facility": true,
+   "flagged": false,
+   "age": "30-40",
+   "reasons": [
+    {
+     "text": "Age 30\u201340",
+     "effect": -1.415533423423767
+    },
+    {
+     "text": "Primary diagnosis: Injury",
+     "effect": 0.993245005607605
+    },
+    {
+     "text": "Insurance: Self-pay",
+     "effect": 0.08135779947042465
+    },
+    {
+     "text": "1 emergency visit in the past year",
+     "effect": 0.05726455897092819
+    }
+   ]
+  },
+  {
+   "kind": "false alarm (false positive)",
+   "risk": 0.3194444477558136,
+   "needed_facility": false,
+   "flagged": true,
+   "age": "80-90",
+   "reasons": [
+    {
+     "text": "Age 80\u201390",
+     "effect": 0.8830894827842712
+    },
+    {
+     "text": "Earlier stays averaged 6 days",
+     "effect": 0.24849994480609894
+    },
+    {
+     "text": "Admitted via: Physician referral",
+     "effect": -0.15733107924461365
+    },
+    {
+     "text": "Admitting specialty: Nephrology",
+     "effect": -0.11163326352834702
+    }
+   ]
+  },
+  {
+   "kind": "correctly left (true negative)",
+   "risk": 0.09803921729326248,
+   "needed_facility": false,
+   "flagged": false,
+   "age": "50-60",
+   "reasons": [
+    {
+     "text": "Age 50\u201360",
+     "effect": -0.6083744764328003
+    },
+    {
+     "text": "No earlier stays on record",
+     "effect": -0.06305224448442459
+    },
+    {
+     "text": "0 earlier admissions",
+     "effect": 0.04160355031490326
+    },
+    {
+     "text": "0 inpatient visits in the past year",
+     "effect": -0.04107258841395378
+    }
+   ]
+  }
+ ],
+ "robustness": [
+  {
+   "condition": "All information present",
+   "roc_auc": 0.7773647223158212
+  },
+  {
+   "condition": "Insurance not recorded",
+   "roc_auc": 0.7683859124974235
+  },
+  {
+   "condition": "Diagnosis and specialty not yet known",
+   "roc_auc": 0.7357985681135819
+  },
+  {
+   "condition": "No history available (new patient)",
+   "roc_auc": 0.7697674023582497
+  },
+  {
+   "condition": "Age wrong by up to 10 years",
+   "roc_auc": 0.7584939901760068
+  }
+ ],
+ "ablation": [
+  {
+   "component": "Full system (XGBoost + calibration)",
+   "roc_auc": 0.7773647223158212,
+   "brier": 0.14028191566467285
+  },
+  {
+   "component": "Without calibration",
+   "roc_auc": 0.7777221326198529,
+   "brier": 0.13982214033603668
+  },
+  {
+   "component": "Retrained without race as an input",
+   "roc_auc": 0.7776974912335733,
+   "brier": 0.13988398015499115
+  },
+  {
+   "component": "Without the model (age only)",
+   "roc_auc": 0.6984772122866155,
+   "brier": null
+  }
+ ],
+ "cost": {
+  "Logistic regression": {
+   "train_seconds": 8.87,
+   "test_seconds": 0.007,
+   "roc_auc": 0.7659698370623964
+  },
+  "Random forest": {
+   "train_seconds": 2.54,
+   "test_seconds": 0.132,
+   "roc_auc": 0.7769065717945378
+  },
+  "XGBoost": {
+   "train_seconds": 1.43,
+   "test_seconds": 0.015,
+   "roc_auc": 0.7777221326198529
+  }
+ },
+ "resources": {
+  "machine": "Windows 11, 16 logical CPU cores, no GPU used",
+  "python": "3.12.0",
+  "one_patient_ms_median": 2.5,
+  "one_patient_ms_p95": 3.9,
+  "batch_300_seconds": 0.02,
+  "model_file_mb": 0.5,
+  "api_cost": 0
+ }
+}
