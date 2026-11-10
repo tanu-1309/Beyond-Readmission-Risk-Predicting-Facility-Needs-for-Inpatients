@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discharge Planning Desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f6b7a'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>/* set the theme before first paint */
+(function(){var t=new URLSearchParams(location.search).get("theme");try{t=t||localStorage.getItem("dpd-theme")}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")})()</script>
+<link rel="stylesheet" href="/static/ui.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+<header>
+  <div class="in">
+    <a class="brand" href="#" data-go="home"><i aria-hidden="true">+</i>Discharge Planning Desk</a>
+    <nav id="nav" aria-label="Pages"><button data-tab="home">Home</button><button data-tab="predict">Predict</button><button data-tab="list">Worklist</button><button data-tab="appts">Appointments</button><button data-tab="results">Results</button><button data-tab="admin" hidden>Admin</button></nav>
+    <span class="tools-top"><button id="size" class="theme" type="button">A+ Text</button><button id="theme" class="theme" type="button"></button><span id="user" hidden><b id="user-name"></b><button id="pw-btn" class="theme" type="button">Password</button><button id="out-btn" class="theme" type="button">Sign out</button></span></span>
+  </div>
+</header>
+
+<main id="content" tabindex="-1">
+
+<section id="home" class="page">
+  <div class="hero slim">
+    <div><p class="kicker">Applied AI project · Group 3</p><h1>Discharge planning, started on day one</h1><p class="lead">Who may need a facility, what to do first, and who to book.</p></div>
+    <div class="actions"><button class="btn" data-go="predict">Check one patient</button><button class="btn alt" data-go="appts">Book an appointment</button></div>
+  </div>
+  <p class="urgent" role="note"><b>Emergency?</b> Chest pain, trouble breathing, confusion or fainting: call emergency services or the ward nurse now. Do not wait for a booking.</p>
+  <div class="stats four" id="home-stats"><p class="cap">Loading today's patients…</p></div>
+  <div class="two">
+    <div class="card"><h3>Needs action now</h3><ul class="list" id="home-next"></ul></div>
+    <div class="card"><h3>Next appointments</h3><ul class="list" id="home-appts"></ul></div>
+  </div>
+  <p class="cap">Demonstration with public, de-identified patients. Appointments are practice bookings shared with signed-in staff.</p>
+</section>
+
+<section id="appts" class="page">
+  <h1>Book appointments</h1>
+  <p class="lead">Pick a patient. The suggested people and the earliest free times appear below.</p>
+  <p class="urgent" role="note"><b>Demonstration only.</b> No real doctor receives these bookings. In an emergency, call emergency services or the ward nurse.</p>
+  <div class="card"><label for="who"><b>Patient</b></label><select id="who"></select><p id="who-info"></p>
+    <div class="actions"><button class="btn" id="book-all" type="button">Book all at earliest times</button><button class="btn ghost" id="sheet-patient" type="button">Patient's plan</button><button class="btn ghost" id="sheet-referral" type="button">Referral summary</button></div></div>
+  <div class="svcs" id="rec"></div>
+  <p class="cap">Suggestions follow simple rules based on the risk level and diagnosis group, not the AI model. Staff decide who is really needed.</p>
+  <div class="card"><h3>All appointments</h3><div class="scroll"><table id="all-appts"></table></div></div>
+</section>
+
+<section id="predict" class="page">
+  <h1>Predict for one patient</h1>
+  <p class="lead">Change any answer and the result updates at once.</p>
+  <form class="find" id="find" role="search">
+    <label for="find-no">Patient number</label>
+    <input type="search" id="find-no" inputmode="numeric" autocomplete="off" placeholder="For example 78538998">
+    <button type="submit" class="chip">Find patient</button>
+    <span id="find-msg" role="status"></span>
+  </form>
+  <div class="filters card">
+    <b>Or filter today's list</b>
+    <div class="row">
+      <label>Chance<select id="fl-level"><option value="">Any</option><option value="hot">High</option><option value="mid">Above average</option><option value="ok">Below average</option></select></label>
+      <label>Age<select id="fl-age"><option value="">Any</option><option value="0-59">Under 60</option><option value="60-79">60 to 79</option><option value="80-200">80 and over</option></select></label>
+      <label>Arrived through<select id="fl-source"><option value="">Any</option></select></label>
+      <label>Diagnosis<select id="fl-diag"><option value="">Any</option></select></label>
+      <button type="button" class="chip" id="fl-clear">Clear</button>
+    </div>
+    <div id="fl-count" role="status"></div>
+    <ul id="fl-list"></ul>
+  </div>
+  <div class="examples" id="examples"><span>Try an example:</span></div>
+  <div class="split">
+    <form class="card" id="form" onsubmit="return false"></form>
+    <div class="card result" id="out" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="list" class="page">
+  <h1>Today's worklist</h1>
+  <p class="lead">Patients ranked from highest to lowest chance. Click a row to see why.</p>
+  <div class="card capacity">
+    <div class="capline1"><label for="cap">How many patients can your team start today?</label><b id="cap-val">30</b></div>
+    <input type="range" id="cap" min="5" max="150" value="30">
+    <p id="cap-note" aria-live="polite"></p>
+  </div>
+  <div class="card progress" id="progress" aria-live="polite"></div>
+  <div class="chips" id="filters" role="group" aria-label="Show patients"><button class="chip on" data-f="all">Everyone</button><button class="chip" data-f="todo">To start</button><button class="chip" data-f="doing">In progress</button><button class="chip" data-f="done">Done</button></div>
+  <div class="tools"><input type="search" id="q" placeholder="Search patient ID" aria-label="Search patient ID"><span class="grow"></span>
+    <label class="btn ghost">Upload CSV<input type="file" id="file" accept=".csv" hidden></label><button class="btn ghost" id="tpl">CSV template</button><button class="btn ghost" id="dl">Download list</button><button class="btn" id="handover">Print handover</button></div>
+  <div id="err"></div>
+  <div class="card flush"><table class="rows"><thead><tr><th>#</th><th>Patient</th><th class="hide-s">Main reason</th><th>Chance</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <button class="btn ghost center" id="more" hidden>Show more</button>
+</section>
+
+<section id="results" class="page">
+  <h1>Results</h1>
+  <p class="lead">Measured on patients the model never saw.</p>
+  <div class="subnav" id="subnav" role="tablist"><button data-sub="perf">Accuracy</button><button data-sub="fair">Fairness</button><button data-sub="errors">Errors &amp; safety</button><button data-sub="recent">Recent data</button><button data-sub="method">Method</button></div>
+
+  <div class="sub" id="perf">
+    <div class="stats" id="perf-stats"></div>
+    <div class="two">
+      <div class="card"><h3>Ranking quality (ROC-AUC)</h3><div class="chart"><canvas id="c-models" aria-label="ROC-AUC by model"></canvas></div><p class="cap">0.5 is guessing, 1.0 is perfect.</p></div>
+      <div class="card"><h3>Patients found</h3><div class="chart"><canvas id="c-gain" aria-label="Facility patients found by share planned for"></canvas></div><p class="cap">The model finds more than age alone at every workload shown.</p></div>
+    </div>
+    <div class="card"><h3>Baseline paper check (readmission task)</h3><div class="scroll"><table id="t-repro"></table></div><p class="cap">Emi-Johnson &amp; Nkrumah, Cureus 17(4):e82437, 2025, <a href="https://doi.org/10.7759/cureus.82437" target="_blank" rel="noopener">doi:10.7759/cureus.82437</a>. Our rebuild checks the pipeline; it is not an exact match.</p></div>
+  </div>
+
+  <div class="sub" id="fair">
+    <div class="card"><h3>Share of real facility needs the model finds, by group</h3><div class="chart tall"><canvas id="c-fair" aria-label="Facility needs found by group"></canvas></div><p class="verdict" id="fair-note"></p></div>
+  </div>
+
+  <div class="sub" id="errors">
+    <div class="card"><h3>One typical patient of each kind</h3><div class="scroll"><table id="t-cases"></table></div><p class="cap">The middle-scored patient of each group, not hand-picked.</p><p class="verdict" id="err-note"></p></div>
+    <div class="two">
+      <div class="card"><h3>When information is missing or wrong</h3><div class="scroll"><table id="t-robust"></table></div></div>
+      <div class="card"><h3>What each part adds</h3><div class="scroll"><table id="t-parts"></table></div><p class="cap">Brier: lower means better percentages.</p></div>
+    </div>
+    <div class="two">
+      <div class="card"><h3>Responsible use</h3><ul><li>Fairness: group gaps are measured and shown, not fixed.</li><li>Privacy: uploaded lists are not saved; care plans, notes and bookings are stored on the server for signed-in staff.</li><li>Security: staff sign-in, lockout and activity record; HTTPS when shared. Not audited, so no real patient data.</li><li>Transparency: every score comes with its main reasons.</li><li>Misuse: a high score must not decide or limit anyone's care.</li></ul></div>
+      <div class="card"><h3>Computing cost</h3><table id="t-cost"></table><p class="cap" id="cost-note"></p></div>
+    </div>
+  </div>
+
+  <div class="sub" id="recent">
+    <div class="stats" id="ny-stats"></div>
+    <div class="card"><h3>Old model against new model, tested on 2023</h3><div class="scroll"><table id="t-transfer"></table></div></div>
+    <div class="card"><h3>Facility needs found, 2023</h3><div class="chart"><canvas id="c-ny" aria-label="Facility needs found by group in 2023"></canvas></div><p class="verdict" id="ny-note"></p></div>
+    <p class="cap">New York SPARCS public records. Adults admitted mainly for diabetes. Trained on 2021, tested on 2023. No patient history is available.</p>
+  </div>
+
+  <div class="sub" id="method">
+    <div class="card"><h3>Where the records come from</h3><p>The model learned from de-identified records of 130 US hospitals (1999–2008); the recent-data check uses New York hospitals (2021–2023). It does <b>not</b> fetch a patient's records from other hospitals. Staff can type in earlier stays they know about. A real deployment would need a secure health-record exchange and patient consent.</p></div>
+    <ol class="steps"><li><b>Data</b><span>UCI Diabetes 130-US Hospitals, 1999–2008.</span></li><li><b>Split</b><span>70 / 15 / 15 by patient, so nobody is in two sets.</span></li><li><b>Model</b><span>XGBoost with probability calibration; SHAP for reasons.</span></li></ol>
+    <div class="two">
+      <div class="card"><h3>Used (known at admission)</h3><ul><li>Age, sex, race, insurance</li><li>Admission type and source</li><li>Specialty and working diagnosis</li><li>Earlier visits and stays</li></ul></div>
+      <div class="card"><h3>Left out (not known yet)</h3><ul><li>Lab and procedure counts</li><li>Medications given</li><li>Length of this stay</li><li>Discharge details</li></ul></div>
+    </div>
+    <div class="two">
+      <div class="card"><h3>Class imbalance</h3><table id="t-imb"></table></div>
+      <div class="card"><h3>What information adds</h3><table id="t-abl"></table><p class="cap">Diagnosis is coded for the whole stay, so the last row is optimistic.</p></div>
+    </div>
+    <div class="card"><h3>Limits</h3><ul><li>Research demonstration, not a clinical tool.</li><li>Main model uses old data (1999–2008).</li><li>Cannot see home situation, mobility or family support.</li><li>Gain over age alone is real but modest.</li></ul>
+      <p class="cap">Developed with an AI assistant (Claude); the team reviewed the results.</p></div>
+  </div>
+</section>
+<section id="admin" class="page">
+  <h1>Administration</h1>
+  <p class="lead">Accounts for the department and a record of who did what.</p>
+  <div class="card"><h3>Add a staff member</h3>
+    <form id="add-user" class="inline" autocomplete="off">
+      <div><label for="n-user">User name or email</label><input id="n-user" required minlength="3" maxlength="64"></div>
+      <div><label for="n-pass">Temporary password (10+ characters)</label><input id="n-pass" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></div>
+      <div><label for="n-role">Role</label><select id="n-role"><option value="staff">Staff</option><option value="admin">Administrator</option></select></div>
+      <button class="btn">Add</button></form></div>
+  <div class="card"><h3>Accounts</h3><div class="scroll"><table id="t-users"></table></div></div>
+  <div class="card"><h3>Recent activity</h3><div class="scroll tall-scroll"><table id="t-activity"></table></div></div>
+</section>
+</main>
+
+<footer>Research demonstration, not a clinical tool. Applied AI, Group 3: Gavinnolla Tanusree Reddy · Venu Gopal Reddy Jakku · Mohammad Riyaz · Rohith Nelluri · Arya Rajeshkumar Chauhan</footer>
+
+<div id="drawer" class="drawer" hidden><div class="shade" data-close></div><div class="panel" role="dialog" aria-modal="true" aria-label="Patient details"><button class="x" data-close aria-label="Close">✕</button><div id="dr"></div></div></div>
+
+<div id="doc" class="drawer" hidden><div class="shade"></div><div class="panel wide" role="dialog" aria-modal="true" aria-label="Sheet"><div class="actions"><button class="btn" id="doc-print" type="button">Print</button><button class="btn ghost" id="doc-read" type="button">Read aloud</button><button class="btn ghost" id="doc-close" type="button">Close</button></div><div id="doc-body"></div></div></div>
+<div id="gate" class="gate" hidden><div class="card gate-box"><h2 id="gate-title">Staff sign in</h2><p id="gate-note" class="cap"></p>
+  <form id="gate-form"><div class="field"><label for="g-user">User name or email</label><input id="g-user" required autocomplete="username" maxlength="64"></div>
+  <div class="field"><label for="g-pass">Password</label><input id="g-pass" type="password" required maxlength="128"></div>
+  <div class="field" id="again-field" hidden><label for="g-again">Repeat password</label><input id="g-again" type="password" maxlength="128" autocomplete="new-password"></div>
+  <p id="gate-err" class="bad" role="alert"></p><button class="btn" id="gate-btn">Sign in</button></form></div></div>
+<div id="pw" class="gate dim" hidden><div class="card gate-box" role="dialog" aria-modal="true" aria-labelledby="pw-title"><h2 id="pw-title">Change password</h2>
+  <form id="pw-form"><div class="field" id="old-field"><label for="p-old">Current password</label><input id="p-old" type="password" autocomplete="current-password"></div>
+  <div class="field"><label for="p-new">New password (10+ characters)</label><input id="p-new" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></div>
+  <p id="pw-err" class="bad" role="alert"></p><button class="btn">Save</button> <button class="btn ghost" type="button" id="pw-cancel">Cancel</button></form></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="sheet"></div>
+
+<script src="/static/vendor/chart.umd.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/care.js"></script>
+<script src="/static/auth.js"></script>
+</body>
+</html>
