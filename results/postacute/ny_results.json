@@ -1,0 +1,245 @@
+{
+ "source": "New York SPARCS de-identified inpatient discharges, 2021-2023 (health.data.ny.gov)",
+ "cohort": "Adults admitted with diabetes as principal diagnosis, discharged home or to a facility",
+ "n": {
+  "train_2021": 36171,
+  "calibrate_2022": 36615,
+  "test_2023": 37675
+ },
+ "prevalence": {
+  "train_2021": 0.1755273561693069,
+  "calibrate_2022": 0.18590741499385496,
+  "test_2023": 0.18707365627073655
+ },
+ "models": {
+  "LR": {
+   "roc_auc": 0.7190242888814841,
+   "pr_auc": 0.326397635414463,
+   "brier": 0.13895774985407974
+  },
+  "RF": {
+   "roc_auc": 0.7221283067913895,
+   "pr_auc": 0.33080872821100793,
+   "brier": 0.13871125103614473
+  },
+  "XGB": {
+   "roc_auc": 0.7245616441384521,
+   "pr_auc": 0.33582433550499335,
+   "brier": 0.13805298507213593
+  }
+ },
+ "final": {
+  "roc_auc": 0.7241990997683043,
+  "pr_auc": 0.3287021338101322,
+  "brier": 0.13797418773174286,
+  "auc_ci": [
+   0.7183901696858063,
+   0.7300955826255175
+  ],
+  "threshold": 0.22504137456417084
+ },
+ "age_auc": 0.6872807064845672,
+ "workload": [
+  {
+   "share": 0.1,
+   "model": 0.20516458569807036,
+   "age": 0.17125425652667423,
+   "random": 0.1
+  },
+  {
+   "share": 0.2,
+   "model": 0.3938706015891033,
+   "age": 0.33995459704880815,
+   "random": 0.2
+  },
+  {
+   "share": 0.3,
+   "model": 0.5322077185017026,
+   "age": 0.5173098751418842,
+   "random": 0.3
+  }
+ ],
+ "subgroups": [
+  {
+   "attribute": "age",
+   "group": "18 to 29",
+   "n": 2456,
+   "observed": 0.013029315960912053,
+   "flagged": 0.0,
+   "recall": 0.0
+  },
+  {
+   "attribute": "age",
+   "group": "30 to 49",
+   "n": 7143,
+   "observed": 0.054878902421951564,
+   "flagged": 0.009379812403751926,
+   "recall": 0.03316326530612245
+  },
+  {
+   "attribute": "age",
+   "group": "50 to 69",
+   "n": 16407,
+   "observed": 0.17419394161028828,
+   "flagged": 0.3390016456390565,
+   "recall": 0.47970608817354793
+  },
+  {
+   "attribute": "age",
+   "group": "70 or Older",
+   "n": 11669,
+   "observed": 0.32273545290941813,
+   "flagged": 0.8352043876938898,
+   "recall": 0.8975039830058418
+  },
+  {
+   "attribute": "gender",
+   "group": "F",
+   "n": 15211,
+   "observed": 0.18966537374268622,
+   "flagged": 0.3947800933534942,
+   "recall": 0.6707105719237435
+  },
+  {
+   "attribute": "gender",
+   "group": "M",
+   "n": 22462,
+   "observed": 0.1852907132045232,
+   "flagged": 0.4171044430593892,
+   "recall": 0.6797212878423835
+  },
+  {
+   "attribute": "race",
+   "group": "Black/African American",
+   "n": 10460,
+   "observed": 0.1765774378585086,
+   "flagged": 0.38231357552581263,
+   "recall": 0.6632376827287493
+  },
+  {
+   "attribute": "race",
+   "group": "Multi-racial",
+   "n": 484,
+   "observed": 0.16942148760330578,
+   "flagged": 0.29958677685950413,
+   "recall": 0.573170731707317
+  },
+  {
+   "attribute": "race",
+   "group": "Other Race",
+   "n": 10670,
+   "observed": 0.15107778819119025,
+   "flagged": 0.25098406747891283,
+   "recall": 0.4522332506203474
+  },
+  {
+   "attribute": "race",
+   "group": "White",
+   "n": 16061,
+   "observed": 0.2183550214806052,
+   "flagged": 0.5325322209077891,
+   "recall": 0.787852865697177
+  },
+  {
+   "attribute": "ethnicity",
+   "group": "Multi-ethnic",
+   "n": 140,
+   "observed": 0.2857142857142857,
+   "flagged": 0.4357142857142857,
+   "recall": 0.625
+  },
+  {
+   "attribute": "ethnicity",
+   "group": "Not Span/Hispanic",
+   "n": 25674,
+   "observed": 0.20152683648827607,
+   "flagged": 0.48808132741294696,
+   "recall": 0.7470042520293777
+  },
+  {
+   "attribute": "ethnicity",
+   "group": "Spanish/Hispanic",
+   "n": 7713,
+   "observed": 0.13405938026708156,
+   "flagged": 0.15272915856346428,
+   "recall": 0.327852998065764
+  },
+  {
+   "attribute": "ethnicity",
+   "group": "Unknown",
+   "n": 4148,
+   "observed": 0.19286403085824494,
+   "flagged": 0.3869334619093539,
+   "recall": 0.66875
+  }
+ ],
+ "calibration": [
+  {
+   "pred": 0.016559386625885963,
+   "obs": 0.01778131634819533
+  },
+  {
+   "pred": 0.04940839484333992,
+   "obs": 0.047252455534908415
+  },
+  {
+   "pred": 0.07869616895914078,
+   "obs": 0.0809447983014862
+  },
+  {
+   "pred": 0.11864839494228363,
+   "obs": 0.11786567560392885
+  },
+  {
+   "pred": 0.16157647967338562,
+   "obs": 0.1624203821656051
+  },
+  {
+   "pred": 0.1976010501384735,
+   "obs": 0.2004247411733475
+  },
+  {
+   "pred": 0.24114008247852325,
+   "obs": 0.2582957260419432
+  },
+  {
+   "pred": 0.26912155747413635,
+   "obs": 0.2537154989384289
+  },
+  {
+   "pred": 0.34747010469436646,
+   "obs": 0.33873108574462435
+  },
+  {
+   "pred": 0.37860020995140076,
+   "obs": 0.39331210191082805
+  }
+ ],
+ "transfer": {
+  "old_1999_2008": {
+   "roc_auc": 0.7076584208431966,
+   "pr_auc": 0.310776669523053,
+   "brier": 0.14121757447719574
+  },
+  "new_2021": {
+   "roc_auc": 0.7190810666602624,
+   "pr_auc": 0.32511700144859734,
+   "brier": 0.13871625065803528
+  },
+  "old_mean_predicted": 0.2174161821603775,
+  "new_mean_predicted": 0.17775507271289825,
+  "actual_rate": 0.18707365627073655,
+  "uci_rows": 93123,
+  "fields": [
+   "age_rank",
+   "female",
+   "white",
+   "black",
+   "emergency",
+   "elective",
+   "medicare",
+   "medicaid",
+   "selfpay"
+  ]
+ }
+}
