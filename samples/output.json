@@ -1,0 +1,131 @@
+{
+ "base_rate": 0.22143924834507794,
+ "curve": [
+  {
+   "caught": 0.16168434586949534,
+   "precision": 0.7165242165242165,
+   "share": 0.05
+  },
+  {
+   "caught": 0.2812600450016072,
+   "precision": 0.6232193732193733,
+   "share": 0.1
+  },
+  {
+   "caught": 0.3789778206364513,
+   "precision": 0.5595633602278121,
+   "share": 0.15
+  },
+  {
+   "caught": 0.4631951141112183,
+   "precision": 0.512993948024208,
+   "share": 0.2
+  },
+  {
+   "caught": 0.5396978463516554,
+   "precision": 0.4780751708428246,
+   "share": 0.25
+  },
+  {
+   "caught": 0.6084860173577628,
+   "precision": 0.4492168960607499,
+   "share": 0.3
+  },
+  {
+   "caught": 0.7274188363870138,
+   "precision": 0.402740701192383,
+   "share": 0.4
+  },
+  {
+   "caught": 0.8081002892960463,
+   "precision": 0.35791571753986334,
+   "share": 0.5
+  }
+ ],
+ "rows": [
+  {
+   "admission": "Urgent",
+   "age": "[80-90)",
+   "encounter_id": 37887438,
+   "gender": "Male",
+   "rank": 1,
+   "reasons": [
+    {
+     "effect": 0.8562727570533752,
+     "text": "Age 80\u201390"
+    },
+    {
+     "effect": -0.11703134328126907,
+     "text": "Primary diagnosis: Neoplasms"
+    },
+    {
+     "effect": -0.06713342666625977,
+     "text": "No earlier stays on record"
+    },
+    {
+     "effect": -0.06037348881363869,
+     "text": "Gender: Male"
+    }
+   ],
+   "risk": 0.3098958432674408,
+   "row": 0,
+   "source": "Emergency room"
+  },
+  {
+   "admission": "Emergency",
+   "age": "[70-80)",
+   "encounter_id": 73795170,
+   "gender": "Female",
+   "rank": 2,
+   "reasons": [
+    {
+     "effect": 0.23479728400707245,
+     "text": "Age 70\u201380"
+    },
+    {
+     "effect": -0.06512819975614548,
+     "text": "No earlier stays on record"
+    },
+    {
+     "effect": -0.0471651591360569,
+     "text": "Race: AfricanAmerican"
+    },
+    {
+     "effect": 0.04155450686812401,
+     "text": "Admission type: Emergency"
+    }
+   ],
+   "risk": 0.22983257472515106,
+   "row": 1,
+   "source": "Emergency room"
+  },
+  {
+   "admission": "Emergency",
+   "age": "[60-70)",
+   "encounter_id": 259911960,
+   "gender": "Male",
+   "rank": 3,
+   "reasons": [
+    {
+     "effect": -0.3062383234500885,
+     "text": "Age 60\u201370"
+    },
+    {
+     "effect": -0.07643663883209229,
+     "text": "Insurance: Blue Cross"
+    },
+    {
+     "effect": -0.06638024002313614,
+     "text": "No earlier stays on record"
+    },
+    {
+     "effect": 0.04982687532901764,
+     "text": "Admission type: Emergency"
+    }
+   ],
+   "risk": 0.16396760940551758,
+   "row": 2,
+   "source": "Emergency room"
+  }
+ ]
+}

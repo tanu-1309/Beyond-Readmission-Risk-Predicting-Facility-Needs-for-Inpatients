@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "evaluator", "runtimeExecutable": "python", "runtimeArgs": ["code/web/server.py"], "port": 8501 },
+    { "name": "postacute", "runtimeExecutable": "python", "runtimeArgs": ["code/postacute/app.py"], "port": 8502 }
+  ]
+}

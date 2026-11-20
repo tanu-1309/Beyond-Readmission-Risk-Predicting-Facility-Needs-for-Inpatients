@@ -1,0 +1,4 @@
+age,gender,race,admission_type_id,admission_source_id,payer_code,medical_specialty,diag_1,number_outpatient,number_emergency,number_inpatient,patient_nbr,encounter_id,time_in_hospital
+[80-90),Male,Caucasian,2,7,,InternalMedicine,225,0,0,0,37811655,37887438,3
+[70-80),Female,AfricanAmerican,1,7,,,402,0,0,0,6418701,73795170,4
+[60-70),Male,Caucasian,1,7,BC,,427,0,0,0,84539790,259911960,2
